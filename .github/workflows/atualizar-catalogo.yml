@@ -1,0 +1,35 @@
+name: Atualizar catálogo das plataformas
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # todo dia às 06:00 UTC (03:00 em Brasília)
+  workflow_dispatch: {}   # também dá para rodar na hora pela aba Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalogo
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gerar platforms.json
+        run: python3 gerar_catalogo.py platforms.json
+
+      - name: Publicar (só se mudou)
+        run: |
+          if git diff --quiet -- platforms.json && git ls-files --error-unmatch platforms.json >/dev/null 2>&1; then
+            echo "Sem mudanças."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add platforms.json
+          git commit -m "Catálogo atualizado em $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push
