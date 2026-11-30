@@ -22,14 +22,17 @@ jobs:
       - name: Gerar platforms.json
         run: python3 gerar_catalogo.py platforms.json
 
+      - name: Gerar versão do Roku (platforms_roku.json)
+        run: python3 gerar_roku.py platforms.json platforms_roku.json
+
       - name: Publicar (só se mudou)
         run: |
-          if git diff --quiet -- platforms.json && git ls-files --error-unmatch platforms.json >/dev/null 2>&1; then
+          if git diff --quiet -- platforms.json platforms_roku.json && git ls-files --error-unmatch platforms_roku.json >/dev/null 2>&1; then
             echo "Sem mudanças."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add platforms.json
+          git add platforms.json platforms_roku.json
           git commit -m "Catálogo atualizado em $(date -u +'%Y-%m-%d %H:%M UTC')"
           git push
